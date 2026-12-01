@@ -1593,7 +1593,8 @@ body {
   width: 100%;
   min-width: 0;
 }
-.filtros-globales label {
+.filtros-globales label,
+.filtros-globales__campo {
   display: grid;
   grid-template-columns: 5.4rem minmax(0, 1fr);
   align-items: center;
@@ -1638,7 +1639,8 @@ body {
     width: auto;
     margin-left: auto;
   }
-  .filtros-globales label {
+  .filtros-globales label,
+  .filtros-globales__campo {
     display: flex;
     width: auto;
     gap: 0.35rem;

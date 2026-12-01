@@ -37,7 +37,7 @@ export default async function HomePage({
   const session = await getSession(cookieStore.get("raf_session")?.value ?? null);
 
   const subFiltro = parseSubsistema(params.sub);
-  const cctFiltro = (Array.isArray(params.cct) ? params.cct[0] : params.cct)?.toUpperCase() || "";
+  const cctsFiltro = (Array.isArray(params.cct) ? params.cct : params.cct ? [params.cct] : []).map((c) => c.toUpperCase()).filter(Boolean);
   const zonasFiltro =
     session?.tipo === "zona" && session.zona != null
       ? [session.zona]
@@ -58,8 +58,8 @@ export default async function HomePage({
     } else if (session?.tipo === "super" && zonasFiltro.length > 0) {
       out = filtrarEscuelasPorZona(out, zonasFiltro);
     }
-    if (session?.tipo === "super" && cctFiltro) {
-      out = out.filter((e) => e.cct.toUpperCase() === cctFiltro);
+    if (session?.tipo === "super" && cctsFiltro.length) {
+      out = out.filter((e) => cctsFiltro.includes(e.cct.toUpperCase()));
     }
     return out;
   };
@@ -80,8 +80,8 @@ export default async function HomePage({
     } else if (session?.tipo === "super" && zonasFiltro.length > 0) {
       escuelasActivas = filtrarEscuelasPorZona(escuelas, zonasFiltro);
     }
-    if (session?.tipo === "super" && cctFiltro) {
-      escuelasActivas = escuelasActivas.filter((e) => e.cct.toUpperCase() === cctFiltro);
+    if (session?.tipo === "super" && cctsFiltro.length) {
+      escuelasActivas = escuelasActivas.filter((e) => cctsFiltro.includes(e.cct.toUpperCase()));
     }
   }
 
@@ -97,7 +97,7 @@ export default async function HomePage({
     { n: 4, total: resumenActivo.nivel4, pct: resumenActivo.pctN4, color: COLORS.nivel4 },
   ];
 
-  const qsBase = buildQueryString({ evalModo, zona: zonasFiltro, sub: subFiltro, extra: cctFiltro ? { cct: cctFiltro } : undefined });
+  const qsBase = buildQueryString({ evalModo, zona: zonasFiltro, sub: subFiltro, extra: cctsFiltro.length ? { cct: cctsFiltro } : undefined });
   const basePorNivel = `/por-nivel${qsBase}`;
 
   return (

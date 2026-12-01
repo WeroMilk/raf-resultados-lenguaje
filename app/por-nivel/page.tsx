@@ -34,7 +34,7 @@ function filtrarEscuelasContexto(
   list: EscuelaResumen[],
   session: Session | null,
   zonasFiltro: number[],
-  cctParam: string,
+  cctsFiltro: string[],
   grupoParam: string
 ): EscuelaResumen[] {
   let out = list;
@@ -44,8 +44,8 @@ function filtrarEscuelasContexto(
     if (zonasFiltro.length > 0) {
       out = filtrarEscuelasPorZona(out, zonasFiltro);
     }
-    if (cctParam) {
-      out = out.filter((e) => e.cct === cctParam);
+    if (cctsFiltro.length) {
+      out = out.filter((e) => cctsFiltro.includes(e.cct.toUpperCase()));
     }
   }
   if (grupoParam) {
@@ -70,7 +70,7 @@ export default async function PorNivelPage({
     nivel?: string;
     grupo?: string;
     vista?: string;
-    cct?: string;
+    cct?: string | string[];
     zona?: string | string[];
     sub?: string | string[];
     eval?: string | string[];
@@ -86,7 +86,8 @@ export default async function PorNivelPage({
   const nivelFiltro: NivelLenguaje | null =
     ["1", "2", "3", "4"].includes(nivelParam) ? (parseInt(nivelParam, 10) as NivelLenguaje) : null;
   const grupoParam = params.grupo ?? "";
-  const cctParam = params.cct ?? "";
+  const cctsFiltro = (Array.isArray(params.cct) ? params.cct : params.cct ? [params.cct] : []).map((c) => c.toUpperCase()).filter(Boolean);
+  const cctParam = cctsFiltro.length === 1 ? cctsFiltro[0] : "";
   const origenParam = params.origen ?? "";
   const vistaExplicita = params.vista;
   const vistaRefuerzo = vistaExplicita === "refuerzo";
@@ -148,12 +149,12 @@ export default async function PorNivelPage({
         }
       }
     }
-    if (cctParam) {
-      escuelas = escuelas.filter((e) => e.cct === cctParam);
+    if (cctsFiltro.length) {
+      escuelas = escuelas.filter((e) => cctsFiltro.includes(e.cct.toUpperCase()));
       for (const nivel of NIVELES_LENGUAJE) {
-        alumnosPorNivel[nivel] = applyFilters(alumnosPorNivel[nivel], cctParam);
+        alumnosPorNivel[nivel] = alumnosPorNivel[nivel].filter((r) => cctsFiltro.includes(r.cct.toUpperCase()));
         if (alumnosPorNivel2026) {
-          alumnosPorNivel2026[nivel] = applyFilters(alumnosPorNivel2026[nivel], cctParam);
+          alumnosPorNivel2026[nivel] = alumnosPorNivel2026[nivel].filter((r) => cctsFiltro.includes(r.cct.toUpperCase()));
         }
       }
     }
@@ -188,7 +189,7 @@ export default async function PorNivelPage({
         getEvaluacionSync("aterrizaje2026")?.escuelas ?? [],
         session,
         zonasFiltro,
-        cctParam,
+        cctsFiltro,
         grupoParam
       )
     : [];

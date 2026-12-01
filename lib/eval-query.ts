@@ -28,7 +28,7 @@ export function buildQueryString(opts: {
   evalModo?: EvalModo;
   zona?: number[];
   sub?: string | null;
-  extra?: Record<string, string | undefined>;
+  extra?: Record<string, string | string[] | undefined>;
 }): string {
   const params = new URLSearchParams();
   if (opts.evalModo && opts.evalModo !== "despegue2025") {
@@ -38,7 +38,8 @@ export function buildQueryString(opts: {
   opts.zona?.forEach((z) => params.append("zona", String(z)));
   if (opts.extra) {
     for (const [k, v] of Object.entries(opts.extra)) {
-      if (v != null && v !== "") params.set(k, v);
+      if (Array.isArray(v)) v.forEach((item) => item && params.append(k, item));
+      else if (v != null && v !== "") params.set(k, v);
     }
   }
   const qs = params.toString();

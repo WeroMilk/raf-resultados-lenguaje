@@ -37,7 +37,7 @@ export default async function EscuelasPage({
   const session = await getSession(cookieStore.get("raf_session")?.value ?? null);
 
   const sub = parseSubsistema(params.sub);
-  const cctFiltro = (Array.isArray(params.cct) ? params.cct[0] : params.cct)?.toUpperCase() || "";
+  const cctsFiltro = (Array.isArray(params.cct) ? params.cct : params.cct ? [params.cct] : []).map((c) => c.toUpperCase()).filter(Boolean);
   let zonas = parseZonas(params);
   if (session?.tipo === "zona" && session.zona != null && zonas.length === 0) {
     zonas = [session.zona];
@@ -54,11 +54,11 @@ export default async function EscuelasPage({
     });
   }
 
-  if (cctFiltro) {
+  if (cctsFiltro.length) {
     if (comparar) {
-      escuelasUnion = escuelasUnion.filter((e) => e.cct.toUpperCase() === cctFiltro);
+      escuelasUnion = escuelasUnion.filter((e) => cctsFiltro.includes(e.cct.toUpperCase()));
     } else {
-      escuelas = escuelas.filter((e) => e.cct.toUpperCase() === cctFiltro);
+      escuelas = escuelas.filter((e) => cctsFiltro.includes(e.cct.toUpperCase()));
     }
   }
 
@@ -91,7 +91,7 @@ export default async function EscuelasPage({
       )
     : resumenDesdeEscuelas(escuelas);
 
-  const qs = buildQueryString({ evalModo, zona: zonas, sub, extra: cctFiltro ? { cct: cctFiltro } : undefined });
+  const qs = buildQueryString({ evalModo, zona: zonas, sub, extra: cctsFiltro.length ? { cct: cctsFiltro } : undefined });
   const homeHref = qs ? `/${qs}` : "/";
 
   return (
