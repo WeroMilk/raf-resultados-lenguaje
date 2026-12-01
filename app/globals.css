@@ -400,13 +400,14 @@ body {
   }
 
   .page-header__controls {
-    flex-direction: column;
-    flex-wrap: nowrap;
+    flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
     flex: 1;
-    min-height: 100%;
+    min-height: 0;
     width: auto;
+    max-width: 100%;
   }
 
   .page-header__controls:has(.filtro-zona) {

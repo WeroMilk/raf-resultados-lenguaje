@@ -138,6 +138,8 @@ export default async function PorNivelPage({
     escuelas = filtrarEscuelasPorSubsistema(escuelas, subFiltro);
     if (zonasFiltro.length > 0) {
       escuelas = filtrarEscuelasPorZona(escuelas, zonasFiltro);
+    }
+    if (subFiltro || zonasFiltro.length > 0) {
       const ccts = new Set(escuelas.map((e) => e.cct));
       for (const nivel of NIVELES_LENGUAJE) {
         alumnosPorNivel[nivel] = filterByCcts(alumnosPorNivel[nivel], ccts);

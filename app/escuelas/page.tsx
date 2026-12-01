@@ -26,7 +26,7 @@ function parseZonas(params: { zona?: string | string[] }) {
 export default async function EscuelasPage({
   searchParams,
 }: {
-  searchParams: Promise<{ zona?: string | string[]; eval?: string | string[]; sub?: string | string[] }>;
+  searchParams: Promise<{ zona?: string | string[]; eval?: string | string[]; sub?: string | string[]; cct?: string | string[] }>;
 }) {
   const params = await searchParams;
   const evalModo = parseEvalParam(params.eval);
@@ -37,6 +37,7 @@ export default async function EscuelasPage({
   const session = await getSession(cookieStore.get("raf_session")?.value ?? null);
 
   const sub = parseSubsistema(params.sub);
+  const cctFiltro = (Array.isArray(params.cct) ? params.cct[0] : params.cct)?.toUpperCase() || "";
   let zonas = parseZonas(params);
   if (session?.tipo === "zona" && session.zona != null && zonas.length === 0) {
     zonas = [session.zona];
@@ -51,6 +52,14 @@ export default async function EscuelasPage({
       const ref = e.despegue2025 ?? e.aterrizaje2026;
       return ref ? filtrarEscuelasPorSubsistema([ref], sub).length > 0 : false;
     });
+  }
+
+  if (cctFiltro) {
+    if (comparar) {
+      escuelasUnion = escuelasUnion.filter((e) => e.cct.toUpperCase() === cctFiltro);
+    } else {
+      escuelas = escuelas.filter((e) => e.cct.toUpperCase() === cctFiltro);
+    }
   }
 
   if (zonas.length > 0) {
@@ -82,7 +91,7 @@ export default async function EscuelasPage({
       )
     : resumenDesdeEscuelas(escuelas);
 
-  const qs = buildQueryString({ evalModo, zona: zonas, sub });
+  const qs = buildQueryString({ evalModo, zona: zonas, sub, extra: cctFiltro ? { cct: cctFiltro } : undefined });
   const homeHref = qs ? `/${qs}` : "/";
 
   return (
