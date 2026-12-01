@@ -27,12 +27,14 @@ export function appendEvalParam(href: string, evalModo: EvalModo): string {
 export function buildQueryString(opts: {
   evalModo?: EvalModo;
   zona?: number[];
+  sub?: string | null;
   extra?: Record<string, string | undefined>;
 }): string {
   const params = new URLSearchParams();
   if (opts.evalModo && opts.evalModo !== "despegue2025") {
     params.set("eval", opts.evalModo);
   }
+  if (opts.sub) params.set("sub", opts.sub);
   opts.zona?.forEach((z) => params.append("zona", String(z)));
   if (opts.extra) {
     for (const [k, v] of Object.entries(opts.extra)) {

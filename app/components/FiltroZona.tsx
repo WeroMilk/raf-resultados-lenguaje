@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { ZONAS_CON_ESCUELAS, etiquetaFiltroZonas } from "@/lib/zonas";
+import { etiquetaFiltroZonas, etiquetaZona, parseSubsistema, zonasDeSubsistema } from "@/lib/zonas";
 
 function parseZonasFromSearch(sp: URLSearchParams): number[] {
   return sp
     .getAll("zona")
     .map((z) => parseInt(z, 10))
-    .filter((n) => !isNaN(n) && n > 0)
+    .filter((n) => !isNaN(n) && n >= 0)
     .sort((a, b) => a - b);
 }
 
@@ -35,6 +35,8 @@ export default function FiltroZona() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const zonasSeleccionadas = parseZonasFromSearch(searchParams);
+  const sub = parseSubsistema(searchParams.get("sub"));
+  const zonasMenu = zonasDeSubsistema(sub);
   const [open, setOpen] = useState(false);
   const [mobile, setMobile] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -115,7 +117,10 @@ export default function FiltroZona() {
       <div className="filtro-zona__divider" role="separator" />
 
       <ul className="filtro-zona__list">
-        {ZONAS_CON_ESCUELAS.map((zona) => {
+        {!sub && (
+          <li className="px-3 py-2 text-xs text-foreground/60">Elige primero un subsistema.</li>
+        )}
+        {zonasMenu.map((zona) => {
           const selected = zonasSeleccionadas.includes(zona);
           return (
             <li key={zona}>
@@ -129,7 +134,7 @@ export default function FiltroZona() {
                 <span className="filtro-zona__check" aria-hidden>
                   {selected && <CheckIcon />}
                 </span>
-                <span>Zona {zona}</span>
+                <span>{etiquetaZona(zona)}</span>
               </button>
             </li>
           );

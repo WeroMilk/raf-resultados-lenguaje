@@ -12,7 +12,7 @@ import {
   getEvaluacionSync,
 } from "@/lib/data-server";
 import { getSession } from "@/lib/auth";
-import { filtrarEscuelasPorZona, parseZonasParam } from "@/lib/zonas";
+import { filtrarEscuelasPorSubsistema, filtrarEscuelasPorZona, parseSubsistema, parseZonasParam } from "@/lib/zonas";
 import type { NivelLenguaje, EscuelaResumen } from "@/types/raf";
 import { NIVELES_LENGUAJE } from "@/types/raf";
 import { parseEvalParam, buildQueryString, isComparativa, appendEvalParam } from "@/lib/eval-query";
@@ -72,6 +72,7 @@ export default async function PorNivelPage({
     vista?: string;
     cct?: string;
     zona?: string | string[];
+    sub?: string | string[];
     eval?: string | string[];
     origen?: string;
   }>;
@@ -93,6 +94,7 @@ export default async function PorNivelPage({
 
   const cookieStore = await cookies();
   const session = await getSession(cookieStore.get("raf_session")?.value ?? null);
+  const subFiltro = parseSubsistema(params.sub);
   const zonasFiltro =
     session?.tipo === "zona" && session.zona != null
       ? [session.zona]
@@ -133,6 +135,7 @@ export default async function PorNivelPage({
       }
     }
   } else {
+    escuelas = filtrarEscuelasPorSubsistema(escuelas, subFiltro);
     if (zonasFiltro.length > 0) {
       escuelas = filtrarEscuelasPorZona(escuelas, zonasFiltro);
       const ccts = new Set(escuelas.map((e) => e.cct));
@@ -188,7 +191,7 @@ export default async function PorNivelPage({
       )
     : [];
 
-  const qsHome = buildQueryString({ evalModo, zona: zonasFiltro });
+  const qsHome = buildQueryString({ evalModo, zona: zonasFiltro, sub: subFiltro });
   const homeHref = qsHome ? `/${qsHome}` : "/";
 
   const backHref = nivelFiltro

@@ -77,10 +77,11 @@ function NavInner({ session }: { session?: Session }) {
   const zonas = searchParams
     .getAll("zona")
     .map((z) => parseInt(z, 10))
-    .filter((n) => !isNaN(n) && n > 0);
+    .filter((n) => !isNaN(n) && n >= 0);
+  const sub = searchParams.get("sub");
 
   const hrefWithContext = (path: string) => {
-    const qs = buildQueryString({ evalModo, zona: zonas });
+    const qs = buildQueryString({ evalModo, zona: zonas, sub });
     return `${path}${qs}`;
   };
 

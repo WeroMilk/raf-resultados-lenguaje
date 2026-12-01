@@ -15,7 +15,7 @@ import {
 import { getSession } from "@/lib/auth";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
-import { filtrarEscuelasPorZona, parseZonasParam } from "@/lib/zonas";
+import { filtrarEscuelasPorSubsistema, filtrarEscuelasPorZona, parseSubsistema, parseZonasParam } from "@/lib/zonas";
 import { parseEvalParam, buildQueryString, isComparativa } from "@/lib/eval-query";
 import { resumenDesdeEscuelas } from "@/lib/comparativa";
 
@@ -26,7 +26,7 @@ function parseZonas(params: { zona?: string | string[] }) {
 export default async function EscuelasPage({
   searchParams,
 }: {
-  searchParams: Promise<{ zona?: string | string[]; eval?: string | string[] }>;
+  searchParams: Promise<{ zona?: string | string[]; eval?: string | string[]; sub?: string | string[] }>;
 }) {
   const params = await searchParams;
   const evalModo = parseEvalParam(params.eval);
@@ -36,6 +36,7 @@ export default async function EscuelasPage({
   const cookieStore = await cookies();
   const session = await getSession(cookieStore.get("raf_session")?.value ?? null);
 
+  const sub = parseSubsistema(params.sub);
   let zonas = parseZonas(params);
   if (session?.tipo === "zona" && session.zona != null && zonas.length === 0) {
     zonas = [session.zona];
@@ -43,8 +44,14 @@ export default async function EscuelasPage({
 
   const ev2026 = getEvaluacionSync("aterrizaje2026");
 
-  let escuelas = comparar ? [] : getEscuelasSync(evalId);
+  let escuelas = comparar ? [] : filtrarEscuelasPorSubsistema(getEscuelasSync(evalId), sub);
   let escuelasUnion = comparar ? getEscuelasUnionSync() : [];
+  if (comparar && sub) {
+    escuelasUnion = escuelasUnion.filter((e) => {
+      const ref = e.despegue2025 ?? e.aterrizaje2026;
+      return ref ? filtrarEscuelasPorSubsistema([ref], sub).length > 0 : false;
+    });
+  }
 
   if (zonas.length > 0) {
     if (comparar) {
@@ -75,7 +82,7 @@ export default async function EscuelasPage({
       )
     : resumenDesdeEscuelas(escuelas);
 
-  const qs = buildQueryString({ evalModo, zona: zonas });
+  const qs = buildQueryString({ evalModo, zona: zonas, sub });
   const homeHref = qs ? `/${qs}` : "/";
 
   return (

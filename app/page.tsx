@@ -13,7 +13,7 @@ import ChartPastelDistribucion from "@/app/components/ChartPastelDistribucion";
 import HeaderEvaluacionControles from "@/app/components/HeaderEvaluacionControles";
 import DashboardComparativo from "@/app/components/DashboardComparativo";
 import { getSession } from "@/lib/auth";
-import { filtrarEscuelasPorZona, parseZonasParam } from "@/lib/zonas";
+import { filtrarEscuelasPorSubsistema, filtrarEscuelasPorZona, parseSubsistema, parseZonasParam } from "@/lib/zonas";
 import { parseEvalParam, buildQueryString, isComparativa } from "@/lib/eval-query";
 import { resumenDesdeEscuelas } from "@/lib/comparativa";
 import { formatUltimaActualizacion } from "@/lib/format-fecha";
@@ -26,7 +26,7 @@ function parseZonasFromParams(params: { zona?: string | string[] }) {
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ zona?: string | string[]; eval?: string | string[] }>;
+  searchParams: Promise<{ zona?: string | string[]; eval?: string | string[]; sub?: string | string[] }>;
 }) {
   const params = await searchParams;
   const evalModo = parseEvalParam(params.eval);
@@ -36,6 +36,7 @@ export default async function HomePage({
   const cookieStore = await cookies();
   const session = await getSession(cookieStore.get("raf_session")?.value ?? null);
 
+  const subFiltro = parseSubsistema(params.sub);
   const zonasFiltro =
     session?.tipo === "zona" && session.zona != null
       ? [session.zona]
@@ -48,7 +49,7 @@ export default async function HomePage({
   let escuelas2026 = ev2026?.escuelas ?? [];
 
   const filterEscuelas = <T extends { cct: string }>(list: T[]) => {
-    let out = list;
+    let out = filtrarEscuelasPorSubsistema(list, subFiltro);
     if (session?.tipo === "escuela" && session.cct) {
       out = out.filter((e) => e.cct === session.cct);
     } else if (session?.tipo === "zona" && session.zona != null) {
@@ -66,7 +67,7 @@ export default async function HomePage({
     ? { escuelas: escuelas2025, generado: ev2025?.generado ?? "", evaluacion: ev2025 }
     : getResultadosSync(evalId);
 
-  let escuelasActivas = escuelas;
+  let escuelasActivas = filtrarEscuelasPorSubsistema(escuelas, subFiltro);
   if (!comparar) {
     if (session?.tipo === "escuela" && session.cct) {
       escuelasActivas = escuelas.filter((e) => e.cct === session.cct);
@@ -89,7 +90,7 @@ export default async function HomePage({
     { n: 4, total: resumenActivo.nivel4, pct: resumenActivo.pctN4, color: COLORS.nivel4 },
   ];
 
-  const qsBase = buildQueryString({ evalModo, zona: zonasFiltro });
+  const qsBase = buildQueryString({ evalModo, zona: zonasFiltro, sub: subFiltro });
   const basePorNivel = `/por-nivel${qsBase}`;
 
   return (
