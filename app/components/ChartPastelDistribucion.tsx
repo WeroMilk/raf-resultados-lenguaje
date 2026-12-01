@@ -164,7 +164,7 @@ export default function ChartPastelDistribucion({
             <span className="chart-pastel-donut__center-bg" />
             <div className="chart-pastel-donut__center-values">
               <span
-                className="chart-pastel-donut__count tabular-nums"
+                className="chart-pastel-donut__count hidden tabular-nums sm:inline"
                 style={{ color, fontSize: Math.max(10, Math.min(18, Math.round(ringSize * 0.18))) }}
               >
                 {alumnosEnNivel}
@@ -181,7 +181,8 @@ export default function ChartPastelDistribucion({
         style={{ color }}
         title={descriptor || `Nivel ${nivel}`}
       >
-        Nivel {nivel} · {alumnosEnNivel} alumnos
+        Nivel {nivel}
+        <span className="hidden sm:inline"> · {alumnosEnNivel} alumnos</span>
       </span>
       {descriptor ? (
         <span
